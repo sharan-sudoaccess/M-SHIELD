@@ -1,7 +1,8 @@
+import { calendar } from "./calendar.ts";
 import { useEffect, useRef, useState } from "react";
 import { Bell, FileDown, FileUp, X } from "lucide-react";
 import { summary } from "../../backend/sla.ts";
-import { api, date, type Data, type Row } from "./data.ts";
+import { api, download, date, type Data, type Row } from "./data.ts";
 function Drawer({
   title,
   close,
@@ -98,6 +99,18 @@ export function Targets({
             {s} <b>{n}</b>
           </button>
         ))}
+      </div>
+      <div>
+        <button
+          onClick={() =>
+            download("mshield-deadlines.ics", calendar(d.incidents))
+          }
+        >
+          Export deadlines (.ics)
+        </button>
+        <button onClick={() => go("incidents", "Pending handoff")}>
+          Pending handoffs · {d.incidents.filter((r) => r.handoff_to).length}
+        </button>
       </div>
       <a href="/api/reports/executive.pdf" download>
         <FileDown size={16} />

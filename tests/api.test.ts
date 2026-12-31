@@ -215,6 +215,19 @@ test("disposable demo workspace", async (t) => {
     await other("login", { username: "other" + suffix, password });
     assert.deepEqual((await other(path)).files, []);
     await other(file, undefined, 404);
+    const request = path + "/handoff";
+    await analyst(request, {
+      action: "request",
+      to: oid,
+      revision: 2,
+      reason: "Follow up",
+    });
+    await other(file, undefined, 404);
+    await analyst(request, { action: "approve", revision: 3 }, 403);
+    await admin(request, { action: "approve", revision: 2 }, 409);
+    await admin(request, { action: "approve", revision: 3 });
+    await analyst(file, undefined, 404);
+    assert.equal(await other(file), "test");
     await viewer("logout", {});
     await viewer("workspace", undefined, 401);
   });

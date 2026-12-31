@@ -1,3 +1,4 @@
+import { transfer } from "../backend/handoff.ts";
 import { action, login } from "../backend/mfa.ts";
 import { assessment } from "../backend/assessment.ts";
 import { writeFileSync } from "node:fs";
@@ -135,6 +136,12 @@ op(
   "get",
   "Download aggregate executive summary as PDF",
 );
+op(
+  "/incidents/{id}/handoff",
+  "post",
+  "Request, approve or cancel an incident handoff",
+  transfer,
+);
 writeFileSync(
   "docs/openapi.json",
   JSON.stringify(
@@ -142,7 +149,7 @@ writeFileSync(
       openapi: "3.1.0",
       info: {
         title: "M-SHIELD",
-        version: "0.4.0",
+        version: "0.5.0",
         description:
           "Same-origin browser API. Writes require matching Origin, application/json and X-MShield: 1. Cookie name shown for default internal port.",
       },

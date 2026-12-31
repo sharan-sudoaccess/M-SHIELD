@@ -195,6 +195,16 @@ export async function save(
           data.vuln_id !== old.vuln_id)
       )
         throw new Fault(403, "Only administrators can reassign cases");
+      if (
+        old.handoff_to &&
+        (data.assigned_analyst_id !== old.assigned_analyst_id ||
+          data.vuln_id !== old.vuln_id ||
+          !["Open", "Investigating"].includes(data.status))
+      )
+        throw new Fault(
+          409,
+          "Cancel or approve the pending handoff before changing ownership, finding or resolution.",
+        );
       data.revision = old.revision + 1;
     } else {
       data.revision = 1;
@@ -283,7 +293,11 @@ const references: Record<Kind, string[]> = {
   devices: ["application.device_id"],
   apps: ["vulnerability.app_id"],
   findings: ["incident.vuln_id"],
-  analysts: ["incident.assigned_analyst_id", "account.analyst_id"],
+  analysts: [
+    "incident.handoff_to",
+    "incident.assigned_analyst_id",
+    "account.analyst_id",
+  ],
   permissions: ["app_permission.permission_id"],
   incidents: ["incident.duplicate_of"],
 };

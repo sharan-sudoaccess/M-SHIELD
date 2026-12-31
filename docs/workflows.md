@@ -59,3 +59,9 @@ docker compose run --rm --no-deps --env-from-file .env.alerts app node backend/n
 Each call sends one digest per configured channel if there are overdue or due-today cases. The webhook receives JSON with a UTC date and an items array containing id, priority, due and status. Email carries the same data. No notes, identities, titles or evidence are included. Redirects are rejected.
 
 Use a local scheduler to run once daily if desired. The project includes no background scheduler or delivery ledger. Repeating a run repeats the message. If one channel fails, check the reported channel before retrying to avoid duplicates.
+
+## Team handoffs and calendar export
+
+From an active incident, the assigned analyst or an administrator can request another analyst and record a reason. Save case edits before requesting. Use **Reports → Pending handoffs** to review requests. Only administrators approve. The current analyst or an administrator can cancel. An approval transfers ownership and evidence access. Pending handoffs block resolution and direct reassignment. Reasons are workspace-visible, so do not include confidential evidence.
+
+**Reports → Export deadlines** downloads a private all-day calendar snapshot containing case IDs and due dates only. Import the .ics file in a calendar you control. It does not sync future edits.

@@ -1,3 +1,4 @@
+import { handoff } from "./handoff.ts";
 import { configured, factor, login, manage } from "./mfa.ts";
 import { importReport } from "./assessment.ts";
 import { report } from "./report.ts";
@@ -316,6 +317,8 @@ async function route(c: DB, u: User, req: Request, res: Response) {
     for (const item of parsed) await save(c, u, "devices", null, item);
     return { count: parsed.length };
   }
+  const transfer = path.match(/^\/incidents\/(\d+)\/handoff$/);
+  if (transfer && method === "POST") return handoff(c, u, num(transfer[1]), b);
   const detail = path.match(/^\/incidents\/(\d+)$/);
   if (detail && method === "GET") {
     const n = num(detail[1]);

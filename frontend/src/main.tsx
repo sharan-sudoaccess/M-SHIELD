@@ -323,7 +323,7 @@ function App() {
   const collection = d[page] || [];
   const options =
     page === "incidents"
-      ? ["Active cases", ...states, "Unassigned", ...levels]
+      ? ["Active cases", "Pending handoff", ...states, "Unassigned", ...levels]
       : page === "findings"
         ? ["Unresolved", ...levels.map((l) => "Open · " + l)]
         : [];
@@ -355,6 +355,7 @@ function App() {
           )
         )
           return false;
+        if (filter === "Pending handoff") return !!r.handoff_to;
         if (filter === "Active cases") return active(r);
         if (page === "incidents" && filter === r.sla) return true;
         if (filter === "Unassigned") return !r.assigned_analyst_id;

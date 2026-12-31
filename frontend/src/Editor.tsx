@@ -1,3 +1,4 @@
+import { Handoff } from "./Handoff.tsx";
 import { useState, useEffect, useRef, type FormEvent } from "react";
 import { X, Archive, Paperclip, ArrowUpRight } from "lucide-react";
 import {
@@ -378,6 +379,11 @@ export function Editor({ target: { k, r }, d, close, done, edit }: Props) {
                   ))}
               </section>
             )}
+            {isCase &&
+              !readonly &&
+              ["Open", "Investigating"].includes(r!.status) && (
+                <Handoff d={d} row={r!} done={done} />
+              )}
             {isCase && detail && (
               <>
                 <section>
