@@ -33,10 +33,12 @@ services:
       migrate:
         condition: service_completed_successfully
     environment:
-      DB_HOST: db
+      DB_SOCKET: /var/run/mysqld/mysqld.sock
       DB_PASSWORD: ${DB_PASSWORD:?Run scripts/init.sh}
       BIND_HOST: 0.0.0.0
       APP_ORIGIN: "http://localhost:${PORT:-3000},http://127.0.0.1:${PORT:-3000}"
+    volumes:
+      - socket:/var/run/mysqld:ro
     ports:
       - "127.0.0.1:${PORT:-3000}:3000"
 volumes:
