@@ -1,6 +1,6 @@
 # M-SHIELD
 
-Track mobile devices, the applications installed on them, and the work needed to resolve security findings. M-SHIELD is a self-hosted web application for a single team. You enter findings manually and decide who investigates them.
+Track mobile devices, the applications installed on them, and the work needed to resolve security findings. M-SHIELD is a self-hosted web application for a single team. Enter findings manually or import an authorized assessment, assign an analyst and track resolution deadlines.
 
 [![CI](https://github.com/sharan-sudoaccess/M-SHIELD/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/sharan-sudoaccess/M-SHIELD/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/sharan-sudoaccess/M-SHIELD?color=16866b)](https://github.com/sharan-sudoaccess/M-SHIELD/releases/latest)
@@ -49,6 +49,14 @@ Starting empty? Create a device, application and finding in that order. Create a
 | Viewer | Read inventory, reports, cases and notes. Export visible records. |
 | Analyst | Also read team evidence, open cases assigned to themselves and update their own cases. |
 | Administrator | Manage inventory, assignments, accounts, imports and archives. Review audit activity. |
+
+## Assessment and reporting
+
+- **Findings → Import report** lets administrators preview CSV or JSON findings before saving. Try the [sample CSV](docs/example-assessment.csv).
+- **Incidents** shows each case’s SLA status. The bell lists overdue cases and deadlines due today. [Optional email and webhook digests](docs/workflows.md#optional-delivery) run separately.
+- **Reports** shows the on-time resolution rate. Select any count to see the matching cases or download a one-page executive PDF.
+
+See [import formats, deadline rules and notification setup](docs/workflows.md).
 
 ## Scope
 

@@ -1,3 +1,5 @@
+import { Assessment, Alerts, Targets } from "./Workflows.tsx";
+import { states, sla } from "../../backend/sla.ts";
 import { useState, useEffect, type FormEvent } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -29,6 +31,7 @@ import {
 } from "lucide-react";
 import {
   api,
+  date,
   types,
   levels,
   active,
@@ -137,7 +140,13 @@ function Login({ load }: { load: () => Promise<void> }) {
     </div>
   );
 }
-function Reports({ d }: { d: Data }) {
+function Reports({
+  d,
+  go,
+}: {
+  d: Data;
+  go: (page: string, filter: string) => void;
+}) {
   const resolved = d.incidents.filter((x) => x.resolved_at);
   const hours = resolved.reduce(
     (a, x) =>
@@ -149,6 +158,7 @@ function Reports({ d }: { d: Data }) {
   );
   return (
     <div className="reports">
+      <Targets d={d} go={go} />
       <Trend rows={d.incidents} />
       <section className="panel">
         <h3>Mean time to resolution</h3>
@@ -214,6 +224,29 @@ function App() {
     [theme, toggle] = useState(localStorage.theme || "dark"),
     [show, menu] = useState(false),
     [compact, collapse] = useState(false);
+  useEffect(() => {
+    let day = date();
+    const check = () => {
+      const today = date();
+      if (day === today) return;
+      day = today;
+      data((current) => {
+        if (!current) return current;
+        const updated = Object.assign({}, current);
+        updated.incidents = current.incidents.map((r) => ({
+          ...r,
+          sla: sla(r, today),
+        }));
+        return updated;
+      });
+    };
+    const timer = setInterval(check, 30000);
+    window.addEventListener("focus", check);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener("focus", check);
+    };
+  }, []);
   const edit = (k: string, r?: Row) => {
     error("");
     editor({ k, r });
@@ -266,7 +299,7 @@ function App() {
   const collection = d[page] || [];
   const options =
     page === "incidents"
-      ? ["Active cases", "Overdue", "Unassigned", ...levels]
+      ? ["Active cases", ...states, "Unassigned", ...levels]
       : page === "findings"
         ? ["Unresolved", ...levels.map((l) => "Open · " + l)]
         : [];
@@ -299,7 +332,7 @@ function App() {
         )
           return false;
         if (filter === "Active cases") return active(r);
-        if (filter === "Overdue") return late(r);
+        if (page === "incidents" && filter === r.sla) return true;
         if (filter === "Unassigned") return !r.assigned_analyst_id;
         if (filter === "Unresolved" || filter.startsWith("Open · "))
           return (
@@ -437,6 +470,7 @@ function App() {
           <b>{title}</b>
           <div className="spacer" />
           {d.demo && <span className="demo">Demo data</span>}
+          <Alerts d={d} edit={edit} />
           <button title="Refresh data" className="icon" onClick={load}>
             <RefreshCw size={17} />
           </button>
@@ -480,7 +514,7 @@ function App() {
           {page === "overview" ? (
             <Overview d={d} go={go} openCase={(r) => edit("incidents", r)} />
           ) : page === "reports" ? (
-            <Reports d={d} />
+            <Reports d={d} go={go} />
           ) : (
             <>
               <div className="toolbar">
@@ -510,6 +544,15 @@ function App() {
                   ))}
                 </select>
                 <div className="spacer" />
+                {admin && page === "findings" && (
+                  <Assessment
+                    d={d}
+                    done={(s) => {
+                      notify(s);
+                      void load();
+                    }}
+                  />
+                )}
                 {admin && page === "devices" && (
                   <button onClick={() => edit("import")}>
                     <Upload size={15} />
@@ -536,6 +579,7 @@ function App() {
                           <th key={key}>
                             {(
                               {
+                                sla: "SLA",
                                 incident_id: "ID",
                                 os_type: "Platform",
                                 os_version: "OS",

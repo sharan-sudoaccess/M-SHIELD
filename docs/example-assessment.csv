@@ -1,0 +1,3 @@
+title,severity,discovered_date,description,remediation,cve_ref
+Review log retention,Medium,2026-06-12,The sample app retains diagnostic logs beyond the review period.,Review retention settings.,
+Check permission rationale,Low,2026-06-12,The sample app needs a clearer explanation of location use.,Update the permission prompt.,

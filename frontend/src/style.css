@@ -781,3 +781,63 @@ fieldset {
     font-size: 15px;
   }
 }
+.bell {
+  position: relative;
+}
+.bell b {
+  position: absolute;
+  right: -3px;
+  top: -3px;
+  font-size: 10px;
+  background: var(--orange);
+  color: #10151c;
+  border-radius: 14px;
+  padding: 1px 5px;
+}
+.alertItem {
+  display: grid;
+  width: 100%;
+  text-align: left;
+  justify-content: start;
+  margin-top: 16px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  padding: 14px;
+}
+.alertItem small {
+  color: var(--orange);
+}
+.targets {
+  grid-column: 1/-1;
+}
+.targets div,
+.targets a {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-top: 16px;
+}
+.targets a {
+  color: var(--mint);
+  width: fit-content;
+}
+.review {
+  max-height: 38vh;
+  overflow: auto;
+}
+.review details {
+  border-top: 1px solid var(--border);
+  padding: 10px 0;
+}
+.review summary {
+  cursor: pointer;
+}
+@media (max-width: 480px) {
+  .top .demo {
+    display: none;
+  }
+  .top {
+    gap: 3px;
+  }
+}

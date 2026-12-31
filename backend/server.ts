@@ -1,3 +1,5 @@
+import { importReport } from "./assessment.ts";
+import { report } from "./report.ts";
 import express, {
   type Request,
   type Response,
@@ -260,6 +262,13 @@ async function route(c: DB, u: User, req: Request, res: Response) {
     await write(c, "DELETE FROM login_session WHERE user_id=?", [u.id]);
     await audit(c, u, "accounts", u.id, "Changed password", {});
     return { ok: true };
+  }
+  if (path === "/assessments" && method === "POST")
+    return importReport(c, u, b);
+  if (path === "/reports/executive.pdf" && method === "GET") {
+    const file = await report(c);
+    res.type("application/pdf").attachment("mshield-summary.pdf");
+    return file;
   }
   if (path === "/import" && method === "POST") {
     admin(u);

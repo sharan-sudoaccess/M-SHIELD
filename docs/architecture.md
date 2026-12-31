@@ -35,6 +35,8 @@ Lab phone,Android,15,Example user,QA,Active
 
 ## References
 
+- [Assessment imports, SLA tracking and reporting](workflows.md)
+
 - [HTTP API](openapi.json)
 - [Original inventory model](original-model.md) and [normalization notes](database-design.md) describe the legacy schema.
 - [Migrations](../database/migrations) define the current schema.

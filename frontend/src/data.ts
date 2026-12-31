@@ -1,3 +1,4 @@
+import { sla } from "../../backend/sla.ts";
 export type Row = Record<string, any>;
 export type Data = Record<string, Row[]> & { user: Row; demo: boolean };
 export const date = () => new Date().toISOString().slice(0, 10);
@@ -45,6 +46,7 @@ export function enrich(d: Data): Data {
   const byFinding = index(findings, "vuln_id");
   const incidents: Row[] = d.incidents.map((r) => ({
     ...r,
+    sla: sla(r, date()),
     severity: byFinding.get(r.vuln_id)?.severity,
     app: byFinding.get(r.vuln_id)?.app,
     device: byFinding.get(r.vuln_id)?.device,
@@ -171,7 +173,15 @@ export const types: Record<string, [string, string, string, string, string[]]> =
       "incident",
       "incident_id",
       "title",
-      ["incident_id", "title", "severity", "status", "analyst", "due_date"],
+      [
+        "incident_id",
+        "title",
+        "severity",
+        "status",
+        "analyst",
+        "due_date",
+        "sla",
+      ],
     ],
     accounts: [
       "Users",

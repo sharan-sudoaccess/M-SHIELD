@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "M-SHIELD",
-    "version": "0.1.0",
+    "version": "0.2.0",
     "description": "Same-origin browser API. Writes require matching Origin, application/json and X-MShield: 1. Cookie name shown for default internal port."
   },
   "servers": [
@@ -1853,6 +1853,92 @@
         "responses": {
           "200": {
             "description": "Success"
+          },
+          "default": {
+            "description": "JSON error with an error message"
+          }
+        }
+      }
+    },
+    "/assessments": {
+      "post": {
+        "summary": "Preview findings or commit with returned confirmation token",
+        "parameters": [
+          {
+            "name": "X-MShield",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "const": "1"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                  "app_id": {
+                    "type": "integer",
+                    "exclusiveMinimum": 0,
+                    "maximum": 2147483647
+                  },
+                  "format": {
+                    "type": "string",
+                    "enum": [
+                      "csv",
+                      "json"
+                    ]
+                  },
+                  "text": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 250000
+                  },
+                  "confirmation": {
+                    "type": "string",
+                    "minLength": 64,
+                    "maxLength": 64
+                  }
+                },
+                "required": [
+                  "app_id",
+                  "format",
+                  "text"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "JSON error with an error message"
+          }
+        }
+      }
+    },
+    "/reports/executive.pdf": {
+      "get": {
+        "summary": "Download aggregate executive summary as PDF",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
           },
           "default": {
             "description": "JSON error with an error message"

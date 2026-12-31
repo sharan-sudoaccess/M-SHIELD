@@ -9,6 +9,7 @@ Use Node.js 24.12+ and a fresh disposable demo installation from the [README](RE
 ```bash
 npm ci
 npm run build
+./scripts/test-delivery.sh
 npx playwright install chromium
 node --env-file=.env tests/browser.ts
 node --env-file=.env --test tests/*.test.ts

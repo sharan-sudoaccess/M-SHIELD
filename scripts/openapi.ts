@@ -1,3 +1,4 @@
+import { assessment } from "../backend/assessment.ts";
 import { writeFileSync } from "node:fs";
 import { z } from "zod";
 import { fields, credentials, newUser, changeUser } from "../backend/models.ts";
@@ -50,6 +51,15 @@ function op(path: string, method: string, summary: string, body?: z.ZodType) {
       200: {
         description:
           path === "/evidence/{id}" ? "Binary attachment" : "Success",
+        ...(path.endsWith(".pdf")
+          ? {
+              content: {
+                "application/pdf": {
+                  schema: { type: "string", format: "binary" },
+                },
+              },
+            }
+          : {}),
       },
       default: { description: "JSON error with an error message" },
     },
@@ -107,6 +117,17 @@ for (const [key, schema] of Object.entries(fields)) {
   );
   op("/" + key + "/{id}", "delete", "Archive record", z.object({}));
 }
+op(
+  "/assessments",
+  "post",
+  "Preview findings or commit with returned confirmation token",
+  assessment,
+);
+op(
+  "/reports/executive.pdf",
+  "get",
+  "Download aggregate executive summary as PDF",
+);
 writeFileSync(
   "docs/openapi.json",
   JSON.stringify(
@@ -114,7 +135,7 @@ writeFileSync(
       openapi: "3.1.0",
       info: {
         title: "M-SHIELD",
-        version: "0.1.0",
+        version: "0.2.0",
         description:
           "Same-origin browser API. Writes require matching Origin, application/json and X-MShield: 1. Cookie name shown for default internal port.",
       },

@@ -71,6 +71,46 @@ test("disposable demo workspace", async (t) => {
     });
     await call("login", { username, password });
   }
+  await t.test(
+    "authorized assessments, stale previews and PDF access",
+    async () => {
+      const record = {
+        title: "Assessment " + suffix,
+        severity: "Low",
+        discovered_date: "2026-06-12",
+      };
+      const body = {
+        format: "json",
+        app_id: d.apps[0].app_id,
+        text: JSON.stringify([record, record]),
+      };
+      await viewer("assessments", body, 403);
+      await analyst("assessments", body, 403);
+      await admin(
+        "assessments",
+        { ...body, text: JSON.stringify([record, {}]) },
+        422,
+      );
+      const result = await admin("assessments", body);
+      assert.equal(result.preview[1].duplicate, true);
+      assert.equal(
+        (await admin("workspace")).findings.length,
+        d.findings.length,
+      );
+      const write = { ...body, confirmation: result.token };
+      assert.deepEqual(await admin("assessments", write), {
+        count: 1,
+        skipped: 1,
+      });
+      await admin("assessments", write, 409);
+      assert.equal(
+        (await admin("workspace")).findings.length,
+        d.findings.length + 1,
+      );
+      await client()("reports/executive.pdf", undefined, 401);
+      assert.ok((await viewer("reports/executive.pdf")).startsWith("%PDF-"));
+    },
+  );
   await t.test("roles and bulk validation", async () => {
     assert.equal((await viewer("workspace")).accounts, undefined);
     await viewer("devices", {}, 403);

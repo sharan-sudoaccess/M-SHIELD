@@ -8,6 +8,5 @@
 
 ## Under consideration
 
-- Import findings from authorized assessment reports with validation and a review step.
-- Email and webhook notifications, scheduled reports and single sign-on.
+- Additional assessment formats, scheduled PDF reports and single sign-on.
 - Separate organization workspaces with isolation tests before sharing an instance across teams.

@@ -32,6 +32,31 @@ try {
     "Investigating",
   );
   await page.getByLabel("Close", { exact: true }).click();
+  await page.getByRole("button", { name: /Deadline alerts:/ }).click();
+  await page.locator(".alertItem").first().waitFor();
+  await page.getByLabel("Close", { exact: true }).click();
+  await page.locator("nav").getByText("Reports").click();
+  const download = page.waitForEvent("download");
+  await page.getByText("Download executive PDF").click();
+  const pdf = await download;
+  assert.equal(await pdf.failure(), null);
+  if (process.env.REPORT_PATH) await pdf.saveAs(process.env.REPORT_PATH);
+  await page.locator(".targets button").filter({ hasText: "Overdue" }).click();
+  assert.equal(await page.getByLabel("Filter").inputValue(), "Overdue");
+  await page.locator("nav").getByText("Findings").click();
+  await page.getByText("Import report").click();
+  await page.getByLabel("Target application").selectOption({ index: 1 });
+  const title = "Example " + Date.now();
+  await page.getByLabel("Report file").setInputFiles({
+    name: "example.csv",
+    mimeType: "text/csv",
+    buffer: Buffer.from(
+      "title,severity,discovered_date\n" + title + ",Low,2026-06-12",
+    ),
+  });
+  await page.getByText("Preview findings").click();
+  await page.getByRole("button", { name: "Import 1 finding" }).click();
+  await page.locator("tbody").getByText(title).waitFor();
   for (const title of [
     "Findings",
     "Devices",

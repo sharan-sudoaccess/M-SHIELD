@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0 — 2026-12-31
+
+- Added administrator review and duplicate checks for CSV and JSON assessment imports.
+- Added UTC deadline filters, team alerts and on-time resolution metrics.
+- Added optional email and HTTPS webhook digests and an aggregate executive PDF.
+- Existing v0.1.0 installations can rebuild with their existing database and configuration. No new schema migration is required. Delivery is disabled unless explicitly invoked.
+
 ## 0.1.0 — 2026-12-31
 
 - Replaced the reset-based demo with versioned MySQL migrations and optional sample records.
