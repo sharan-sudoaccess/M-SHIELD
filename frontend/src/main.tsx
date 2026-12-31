@@ -1,9 +1,11 @@
+import { Intelligence } from "./Intelligence.tsx";
 import { Security } from "./Security.tsx";
 import { Assessment, Alerts, Targets } from "./Workflows.tsx";
 import { states, sla } from "../../backend/sla.ts";
 import { useState, useEffect, type FormEvent } from "react";
 import { createRoot } from "react-dom/client";
 import {
+  Radar,
   LayoutDashboard,
   Smartphone,
   Blocks,
@@ -51,6 +53,7 @@ const nav = {
   overview: LayoutDashboard,
   incidents: ShieldAlert,
   findings: ScanSearch,
+  intelligence: Radar,
   devices: Smartphone,
   apps: Blocks,
   permissions: KeyRound,
@@ -61,6 +64,7 @@ const nav = {
 };
 const names: Record<string, string> = {
   overview: "Overview",
+  intelligence: "Intelligence",
   reports: "Reports",
   ...Object.fromEntries(Object.entries(types).map(([k, v]) => [k, v[0]])),
 };
@@ -517,9 +521,11 @@ function App() {
                   ? "Mobile inventory and incident response at a glance."
                   : page === "reports"
                     ? "Activity, workload and remediation across the fleet."
-                    : page === "activity"
-                      ? "Latest 500 events · UTC"
-                      : collection.length + " records"}
+                    : page === "intelligence"
+                      ? "Coverage and remediation of recorded findings."
+                      : page === "activity"
+                        ? "Latest 500 events · UTC"
+                        : collection.length + " records"}
               </p>
             </div>
             {writable && (
@@ -534,6 +540,8 @@ function App() {
             <Overview d={d} go={go} openCase={(r) => edit("incidents", r)} />
           ) : page === "reports" ? (
             <Reports d={d} go={go} />
+          ) : page === "intelligence" ? (
+            <Intelligence d={d} edit={edit} />
           ) : (
             <>
               <div className="toolbar">

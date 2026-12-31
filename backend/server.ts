@@ -185,6 +185,10 @@ async function route(c: DB, u: User, req: Request, res: Response) {
           " DESC",
       );
     }
+    data.advisories = await rows(
+      c,
+      "SELECT DISTINCT a.*, (a.nvd_at IS NULL OR a.epss_at IS NULL OR LEAST(a.nvd_at,a.epss_at)<UTC_TIMESTAMP()-INTERVAL 24 HOUR) AS refresh FROM advisory_cache a JOIN vulnerability v ON a.cve=UPPER(TRIM(v.cve_ref)) WHERE v.archived_at IS NULL",
+    );
     data.links = await rows(c, "SELECT * FROM app_permission");
     if (u.role === "admin") {
       data.accounts = await rows(

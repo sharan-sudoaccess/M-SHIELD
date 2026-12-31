@@ -38,8 +38,14 @@ export function enrich(d: Data): Data {
     };
   });
   const byApp = index(apps, "app_id");
+  const cache = index(d.advisories, "cve");
   const findings = d.findings.map((v) => ({
     ...v,
+    reference: /^CVE-\d{4}-\d{4,21}$/i.test(v.cve_ref?.trim())
+      ? v.cve_ref.trim().toUpperCase()
+      : null,
+    refresh: true,
+    ...cache.get(v.cve_ref?.trim().toUpperCase()),
     app: byApp.get(v.app_id)?.app_name,
     device: byApp.get(v.app_id)?.device,
   }));

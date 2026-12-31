@@ -37,6 +37,7 @@ export function Editor({ target: { k, r }, d, close, done, edit }: Props) {
         (!r || r.assigned_analyst_id === d.user.analyst_id)
       )) ||
     (k === "accounts" && id === d.user.id);
+  const [verified, verify] = useState(false);
   const isCase = k === "incidents" && id;
   const title =
     k === "import"
@@ -99,6 +100,7 @@ export function Editor({ target: { k, r }, d, close, done, edit }: Props) {
         return;
       }
       const payload = { ...draft };
+      if (k === "findings" && verified) payload.verify_fix = true;
       for (const n of nullable) if (payload[n] === "") payload[n] = null;
       if (k === "incidents" && id) payload.revision = r!.revision;
       if (k === "accounts") {
@@ -293,6 +295,26 @@ export function Editor({ target: { k, r }, d, close, done, edit }: Props) {
                   );
                 })
               )}
+              {k === "findings" &&
+                r?.state === "Fixed" &&
+                draft.state === "Fixed" &&
+                (r.verified_at ? (
+                  <p>
+                    Verified by {r.verified_by} · {r.verified_at} UTC. Changes
+                    reset verification.
+                  </p>
+                ) : (
+                  admin && (
+                    <label className="tick">
+                      <input
+                        type="checkbox"
+                        checked={verified}
+                        onChange={(e) => verify(e.target.checked)}
+                      />
+                      I verified the saved remediation
+                    </label>
+                  )
+                ))}
               {!readonly && (
                 <div className="between">
                   <button className="primary" disabled={busy}>

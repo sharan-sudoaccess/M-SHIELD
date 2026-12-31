@@ -112,6 +112,26 @@ test("disposable demo workspace", async (t) => {
       assert.ok((await viewer("reports/executive.pdf")).startsWith("%PDF-"));
     },
   );
+  await t.test("verification is bound to saved remediation", async () => {
+    const v = {
+      app_id: d.apps[0].app_id,
+      title: "Synthetic " + suffix,
+      description: "Test",
+      severity: "Low",
+      discovered_date: "2026-04-05",
+      cve_ref: "CVE-2099-0001",
+      state: "Fixed",
+      remediation: "Installed patch",
+    };
+    const { id } = await admin("findings", v);
+    const url = "findings/" + id;
+    const record = async () =>
+      (await admin("workspace")).findings.find((x: any) => x.vuln_id === id);
+    await admin(url, { ...v, verify_fix: true }, 200, "PUT");
+    assert.equal((await record()).verified_by, "admin");
+    await admin(url, { ...v, remediation: "Changed" }, 200, "PUT");
+    assert.equal((await record()).verified_at, null);
+  });
   await t.test("roles and bulk validation", async () => {
     assert.equal((await viewer("workspace")).accounts, undefined);
     await viewer("devices", {}, 403);

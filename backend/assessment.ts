@@ -17,11 +17,13 @@ export const assessment = z.strictObject({
   text: z.string().min(1).max(250000),
   confirmation: z.string().length(64).optional(),
 });
-const entry = fields.findings.omit({ state: true, app_id: true }).extend({
-  description: fields.findings.shape.description.default(""),
-  remediation: fields.findings.shape.remediation.default(""),
-  cve_ref: fields.findings.shape.cve_ref.default(null),
-});
+const entry = fields.findings
+  .omit({ verify_fix: true, state: true, app_id: true })
+  .extend({
+    description: fields.findings.shape.description.default(""),
+    remediation: fields.findings.shape.remediation.default(""),
+    cve_ref: fields.findings.shape.cve_ref.default(null),
+  });
 export function parseReport(format: string, text: string) {
   let raw;
   try {

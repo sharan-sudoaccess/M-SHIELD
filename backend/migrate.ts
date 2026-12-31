@@ -122,6 +122,7 @@ try {
     "account",
     "app_permission",
     "case_note",
+    "advisory_cache",
     "activity",
     "evidence",
     "settings",

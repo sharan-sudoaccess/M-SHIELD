@@ -65,6 +65,7 @@ export const fields = {
     cve_ref: z.string().trim().max(30).nullable(),
     discovered_date: day,
     remediation: z.string().max(2000),
+    verify_fix: z.boolean().optional(),
     state: z.enum(["Open", "In progress", "Fixed", "Accepted"]),
   }),
   incidents: z.strictObject({
@@ -157,7 +158,32 @@ export async function save(
     await existing(c, "devices", data.device_id);
     for (const pid of permissions) await existing(c, "permissions", pid);
   }
-  if (k === "findings") await existing(c, "apps", data.app_id);
+  if (k === "findings") {
+    await existing(c, "apps", data.app_id);
+    const verify = data.verify_fix;
+    delete data.verify_fix;
+    if (
+      verify &&
+      (!old ||
+        old.state !== "Fixed" ||
+        data.state !== "Fixed" ||
+        !data.remediation.trim() ||
+        Object.keys(data).some((key) => data[key] !== old[key]))
+    )
+      throw new Fault(
+        422,
+        "Save a fixed finding with remediation details before verifying it.",
+      );
+    if (
+      verify ||
+      (old && Object.keys(data).some((key) => data[key] !== old[key]))
+    ) {
+      data.verified_by = verify ? u.username : null;
+      data.verified_at = verify
+        ? new Date().toISOString().slice(0, 19).replace("T", " ")
+        : null;
+    }
+  }
   if (k === "incidents") {
     if (old) {
       canWork(u, old.assigned_analyst_id);

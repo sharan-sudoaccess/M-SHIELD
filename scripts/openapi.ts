@@ -142,7 +142,7 @@ writeFileSync(
       openapi: "3.1.0",
       info: {
         title: "M-SHIELD",
-        version: "0.3.0",
+        version: "0.4.0",
         description:
           "Same-origin browser API. Writes require matching Origin, application/json and X-MShield: 1. Cookie name shown for default internal port.",
       },
