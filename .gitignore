@@ -1,0 +1,11 @@
+.env
+.env.*
+!.env.example
+.local/
+node_modules/
+dist/
+coverage/
+*.log
+backups/
+test-results/
+*.tsbuildinfo

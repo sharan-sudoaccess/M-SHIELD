@@ -1,0 +1,26 @@
+name: CI
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npx prettier --check frontend backend tests
+      - run: npx playwright install --with-deps chromium
+      - run: DEMO=1 ./scripts/init.sh
+      - run: docker compose up -d --build
+      - run: curl --fail --retry 30 --retry-all-errors --retry-delay 2 http://127.0.0.1:3000/api/health
+      - run: node --env-file=.env tests/browser.ts
+      - run: node --env-file=.env --test tests/*.test.ts
+      - run: ./scripts/backup.sh
+      - if: always()
+        run: docker compose down

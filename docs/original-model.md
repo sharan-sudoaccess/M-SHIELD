@@ -1,3 +1,5 @@
+> Historical reference for the original eight tables. See [current architecture](architecture.md).
+
 # M-SHIELD — Entity–Relationship Model
 
 This document describes the conceptual data model for the Mobile Security

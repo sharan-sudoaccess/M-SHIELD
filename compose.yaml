@@ -1,0 +1,44 @@
+services:
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: mshield
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Run scripts/init.sh}
+      MYSQL_ROOT_HOST: localhost
+    volumes:
+      - data:/var/lib/mysql
+      - socket:/var/run/mysqld
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "--silent"]
+      interval: 3s
+      timeout: 3s
+      retries: 40
+  migrate:
+    build: .
+    command: ["node", "backend/migrate.ts"]
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_SOCKET: /var/run/mysqld/mysqld.sock
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Run scripts/init.sh}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Run scripts/init.sh}
+      DB_PASSWORD: ${DB_PASSWORD:?Run scripts/init.sh}
+      DEMO: ${DEMO:-0}
+    volumes:
+      - socket:/var/run/mysqld
+  app:
+    build: .
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    environment:
+      DB_HOST: db
+      DB_PASSWORD: ${DB_PASSWORD:?Run scripts/init.sh}
+      BIND_HOST: 0.0.0.0
+      APP_ORIGIN: "http://localhost:${PORT:-3000},http://127.0.0.1:${PORT:-3000}"
+    ports:
+      - "127.0.0.1:${PORT:-3000}:3000"
+volumes:
+  data:
+  socket:

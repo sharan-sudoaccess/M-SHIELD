@@ -1,0 +1,9 @@
+**
+!package*.json
+!tsconfig.json
+!backend/
+!backend/**
+!frontend/
+!frontend/**
+!database/
+!database/**

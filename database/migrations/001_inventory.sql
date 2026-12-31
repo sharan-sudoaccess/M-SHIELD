@@ -1,40 +1,3 @@
--- =============================================================================
--- M-SHIELD : Mobile Security Incident & Vulnerability Management System
--- File   : 01_schema.sql
--- Purpose: Schema definition — tables, keys, constraints, referential actions.
--- Engine : MySQL 8.x (InnoDB, utf8mb4). CHECK constraints require 8.0.16+.
--- -----------------------------------------------------------------------------
--- DBMS CONCEPTS DEMONSTRATED IN THIS FILE
---   * Logical schema design normalized to 3NF
---   * PRIMARY KEY (surrogate + composite) and FOREIGN KEY constraints
---   * Referential actions: ON DELETE CASCADE / SET NULL, ON UPDATE CASCADE
---   * Domain integrity via CHECK (enum emulation), NOT NULL, UNIQUE, DEFAULT
---   * Indexing of foreign keys for join performance
--- =============================================================================
-
--- Create and select a dedicated schema so the project is self-contained.
-CREATE DATABASE IF NOT EXISTS mshield
-    CHARACTER SET utf8mb4
-    COLLATE utf8mb4_0900_ai_ci;
-
-USE mshield;
-
--- Drop in dependency-safe order if re-running (full reset lives in 06_teardown.sql).
-SET FOREIGN_KEY_CHECKS = 0;
-DROP TABLE IF EXISTS incident_history;
-DROP TABLE IF EXISTS incident;
-DROP TABLE IF EXISTS analyst;
-DROP TABLE IF EXISTS vulnerability;
-DROP TABLE IF EXISTS app_permission;
-DROP TABLE IF EXISTS permission;
-DROP TABLE IF EXISTS application;
-DROP TABLE IF EXISTS device;
-SET FOREIGN_KEY_CHECKS = 1;
-
--- -----------------------------------------------------------------------------
--- DEVICE  — the physical/virtual mobile endpoints under management.
--- Top of the ownership chain: deleting a device cascades to its applications.
--- -----------------------------------------------------------------------------
 CREATE TABLE device (
     device_id   INT          NOT NULL AUTO_INCREMENT,
     name        VARCHAR(100) NOT NULL,
@@ -50,10 +13,6 @@ CREATE TABLE device (
         CHECK (status IN ('Active', 'Quarantined', 'Retired'))
 ) ENGINE = InnoDB;
 
--- -----------------------------------------------------------------------------
--- APPLICATION — apps installed on a device (DEVICE 1 : N APPLICATION).
--- FK device_id CASCADEs on delete so a device removal cleans up its apps.
--- -----------------------------------------------------------------------------
 CREATE TABLE application (
     app_id       INT          NOT NULL AUTO_INCREMENT,
     device_id    INT          NOT NULL,
@@ -68,14 +27,8 @@ CREATE TABLE application (
         ON UPDATE CASCADE
 ) ENGINE = InnoDB;
 
--- Index the FK column to speed up device -> application joins and lookups.
 CREATE INDEX idx_application_device ON application (device_id);
 
--- -----------------------------------------------------------------------------
--- PERMISSION — master list of Android/iOS permissions (reference / lookup table).
--- Keeping this separate (instead of storing permission strings on each app)
--- removes repeating groups and transitive dependency -> supports 3NF.
--- -----------------------------------------------------------------------------
 CREATE TABLE permission (
     permission_id INT          NOT NULL AUTO_INCREMENT,
     name          VARCHAR(60)  NOT NULL,
@@ -87,11 +40,6 @@ CREATE TABLE permission (
         CHECK (risk_level IN ('Low', 'Medium', 'High'))
 ) ENGINE = InnoDB;
 
--- -----------------------------------------------------------------------------
--- APP_PERMISSION — associative (bridge) entity resolving the
--- APPLICATION M : N PERMISSION relationship. Composite PK prevents an app
--- from declaring the same permission twice.
--- -----------------------------------------------------------------------------
 CREATE TABLE app_permission (
     app_id        INT NOT NULL,
     permission_id INT NOT NULL,
@@ -106,13 +54,8 @@ CREATE TABLE app_permission (
         ON UPDATE CASCADE
 ) ENGINE = InnoDB;
 
--- Secondary index on permission_id so "which apps use permission X" stays fast
--- (the composite PK already covers app_id-first lookups).
 CREATE INDEX idx_ap_permission ON app_permission (permission_id);
 
--- -----------------------------------------------------------------------------
--- VULNERABILITY — a flaw discovered in an application (APPLICATION 1 : N VULN).
--- -----------------------------------------------------------------------------
 CREATE TABLE vulnerability (
     vuln_id         INT          NOT NULL AUTO_INCREMENT,
     app_id          INT          NOT NULL,
@@ -132,9 +75,6 @@ CREATE TABLE vulnerability (
 
 CREATE INDEX idx_vulnerability_app ON vulnerability (app_id);
 
--- -----------------------------------------------------------------------------
--- ANALYST — security staff who own incidents (ANALYST 1 : N INCIDENT).
--- -----------------------------------------------------------------------------
 CREATE TABLE analyst (
     analyst_id INT          NOT NULL AUTO_INCREMENT,
     name       VARCHAR(100) NOT NULL,
@@ -144,13 +84,6 @@ CREATE TABLE analyst (
     CONSTRAINT uq_analyst_email UNIQUE (email)
 ) ENGINE = InnoDB;
 
--- -----------------------------------------------------------------------------
--- INCIDENT — a tracked case raised from a vulnerability.
---   * vuln_id            : NOT NULL  (an incident always stems from a vuln)
---   * assigned_analyst_id: NULLABLE  (an incident may be unassigned / triage)
--- Deleting the owning analyst SETs the FK to NULL so the incident record and
--- its audit trail survive (non-cascading on purpose).
--- -----------------------------------------------------------------------------
 CREATE TABLE incident (
     incident_id         INT          NOT NULL AUTO_INCREMENT,
     vuln_id             INT          NOT NULL,
@@ -182,12 +115,6 @@ CREATE INDEX idx_incident_vuln    ON incident (vuln_id);
 CREATE INDEX idx_incident_analyst ON incident (assigned_analyst_id);
 CREATE INDEX idx_incident_status  ON incident (status);
 
--- -----------------------------------------------------------------------------
--- INCIDENT_HISTORY — append-only audit log (INCIDENT 1 : N HISTORY).
--- Rows are written automatically by triggers (see 04_triggers.sql) whenever an
--- incident is created or its status changes. Separating this volatile audit
--- data from the INCIDENT entity avoids update anomalies and keeps 3NF.
--- -----------------------------------------------------------------------------
 CREATE TABLE incident_history (
     history_id  INT          NOT NULL AUTO_INCREMENT,
     incident_id INT          NOT NULL,
@@ -204,5 +131,3 @@ CREATE TABLE incident_history (
 ) ENGINE = InnoDB;
 
 CREATE INDEX idx_history_incident ON incident_history (incident_id);
-
--- End of 01_schema.sql
