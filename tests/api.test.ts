@@ -132,6 +132,22 @@ test("disposable demo workspace", async (t) => {
     await admin(url, { ...v, remediation: "Changed" }, 200, "PUT");
     assert.equal((await record()).verified_at, null);
   });
+  await t.test("private review ranges and redaction", async () => {
+    const today = new Date().toISOString().slice(0, 10);
+    const request = { from: today, to: today };
+    await viewer("reports/review", request, 403);
+    await analyst("reports/review", request, 403);
+    await admin("reports/review", { ...request, from: "2001-01-01" }, 422);
+    const report = await admin("reports/review", request);
+    assert.ok(report.counts.enabled_accounts >= 3);
+    assert.ok(
+      report.events.length &&
+        report.events.every(
+          (r: any) =>
+            !Object.hasOwn(r, "details") && r.created_at.startsWith(today),
+        ),
+    );
+  });
   await t.test("roles and bulk validation", async () => {
     assert.equal((await viewer("workspace")).accounts, undefined);
     await viewer("devices", {}, 403);

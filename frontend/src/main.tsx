@@ -1,3 +1,4 @@
+import { Review } from "./Review.tsx";
 import { Intelligence } from "./Intelligence.tsx";
 import { Security } from "./Security.tsx";
 import { Assessment, Alerts, Targets } from "./Workflows.tsx";
@@ -183,6 +184,7 @@ function Reports({
   return (
     <div className="reports">
       <Targets d={d} go={go} />
+      {d.user.role === "admin" && <Review />}
       <Trend rows={d.incidents} />
       <section className="panel">
         <h3>Mean time to resolution</h3>

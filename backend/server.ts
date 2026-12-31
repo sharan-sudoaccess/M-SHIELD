@@ -1,3 +1,4 @@
+import { review } from "./review.ts";
 import { handoff } from "./handoff.ts";
 import { configured, factor, login, manage } from "./mfa.ts";
 import { importReport } from "./assessment.ts";
@@ -287,6 +288,7 @@ async function route(c: DB, u: User, req: Request, res: Response) {
   }
   if (path === "/assessments" && method === "POST")
     return importReport(c, u, b);
+  if (path === "/reports/review" && method === "POST") return review(c, u, b);
   if (path === "/reports/executive.pdf" && method === "GET") {
     const file = await report(c);
     res.type("application/pdf").attachment("mshield-summary.pdf");

@@ -65,3 +65,9 @@ Use a local scheduler to run once daily if desired. The project includes no back
 From an active incident, the assigned analyst or an administrator can request another analyst and record a reason. Save case edits before requesting. Use **Reports → Pending handoffs** to review requests. Only administrators approve. The current analyst or an administrator can cancel. An approval transfers ownership and evidence access. Pending handoffs block resolution and direct reassignment. Reasons are workspace-visible, so do not include confidential evidence.
 
 **Reports → Export deadlines** downloads a private all-day calendar snapshot containing case IDs and due dates only. Import the .ics file in a calendar you control. It does not sync future edits.
+
+## Administrator review
+
+In Reports, select an inclusive UTC range of at most 366 days and choose **Generate review**. Export event metadata as CSV or the combined review as JSON. A request above 10,000 events is refused. The export omits event detail payloads, attachments and case notes, but includes usernames and record IDs. Store exports privately.
+
+The snapshot counts enabled accounts, missing MFA enrollment, active incidents without a deadline or assignee and unverified fixes **at generation time**. Only the event list is date-filtered. Each generation records an audit event after reading the selected events. These operational checks do not establish compliance with a framework.

@@ -1,3 +1,4 @@
+import { range } from "../backend/review.ts";
 import { transfer } from "../backend/handoff.ts";
 import { action, login } from "../backend/mfa.ts";
 import { assessment } from "../backend/assessment.ts";
@@ -142,6 +143,12 @@ op(
   "Request, approve or cancel an incident handoff",
   transfer,
 );
+op(
+  "/reports/review",
+  "post",
+  "Export UTC audit events and current control counts",
+  range,
+);
 writeFileSync(
   "docs/openapi.json",
   JSON.stringify(
@@ -149,7 +156,7 @@ writeFileSync(
       openapi: "3.1.0",
       info: {
         title: "M-SHIELD",
-        version: "0.5.0",
+        version: "0.6.0",
         description:
           "Same-origin browser API. Writes require matching Origin, application/json and X-MShield: 1. Cookie name shown for default internal port.",
       },

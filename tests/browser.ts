@@ -39,6 +39,11 @@ try {
   await page.locator(".alertItem").first().waitFor();
   await page.getByLabel("Close", { exact: true }).click();
   await page.locator("nav").getByText("Reports").click();
+  await page.getByText("Generate review").click();
+  await page.getByText("Download review JSON").waitFor();
+  const agenda = page.waitForEvent("download");
+  await page.getByText("Export deadlines (.ics)").click();
+  assert.equal((await agenda).suggestedFilename(), "mshield-deadlines.ics");
   const download = page.waitForEvent("download");
   await page.getByText("Download executive PDF").click();
   const pdf = await download;
@@ -61,6 +66,7 @@ try {
   await page.getByRole("button", { name: "Import 1 finding" }).click();
   await page.locator("tbody").getByText(title).waitFor();
   for (const title of [
+    "Intelligence",
     "Findings",
     "Devices",
     "Applications",
