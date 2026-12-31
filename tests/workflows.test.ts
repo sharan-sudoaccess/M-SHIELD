@@ -65,3 +65,22 @@ test("CSV quoting, strict columns and bounded batches", () => {
     parseReport("json", JSON.stringify(Array(201).fill(row))),
   );
 });
+import { calendar } from "../frontend/src/calendar.ts";
+test("calendar omits private fields, unscheduled and completed cases", () => {
+  const row = {
+    incident_id: 4,
+    created_at: "2026-05-01",
+    due_date: "2026-05-04",
+    status: "Open",
+    title: "confidential test name",
+  };
+  const result = calendar([
+    row,
+    { ...row, status: "Closed" },
+    { ...row, due_date: null },
+  ]);
+  assert.equal(result.match(/BEGIN:VEVENT/g)?.length, 1);
+  assert.ok(result.includes("DTSTART;VALUE=DATE:20260504\r\n"));
+  assert.ok(!result.includes("confidential test name"));
+  assert.ok(result.endsWith("END:VCALENDAR\r\n"));
+});

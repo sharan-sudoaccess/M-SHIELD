@@ -122,7 +122,12 @@ async function transaction<T>(fn: (c: DB) => Promise<T>) {
   }
 }
 app.get("/api/health", async (_req, res) => {
-  await transaction((c) => rows(c, "SELECT id FROM settings"));
+  await transaction(async (c) => {
+    await rows(c, "SELECT id FROM settings");
+    await rows(c, "SELECT handoff_to FROM incident LIMIT 0");
+    await rows(c, "SELECT verified_at FROM vulnerability LIMIT 0");
+    await rows(c, "SELECT cve FROM advisory_cache LIMIT 0");
+  });
   res.json({ ok: true });
 });
 const dummy = await hash(randomBytes(32).toString("hex"));

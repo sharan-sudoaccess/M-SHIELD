@@ -3,12 +3,14 @@
 Track mobile devices, the applications installed on them, and the work needed to resolve security findings. M-SHIELD is a self-hosted web application for a single team. Enter findings manually or import an authorized assessment, assign an analyst and track resolution deadlines.
 
 [![CI](https://github.com/sharan-sudoaccess/M-SHIELD/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/sharan-sudoaccess/M-SHIELD/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/sharan-sudoaccess/M-SHIELD?color=16866b)](https://github.com/sharan-sudoaccess/M-SHIELD/releases/latest)
+[![Latest stable release](https://img.shields.io/github/v/release/sharan-sudoaccess/M-SHIELD?color=16866b)](https://github.com/sharan-sudoaccess/M-SHIELD/releases/latest)
 [![MIT license](https://img.shields.io/badge/license-MIT-536579)](LICENSE)
 
 [Setup and recovery](docs/operations.md) · [Architecture](docs/architecture.md) · [Contributing](CONTRIBUTING.md) · [MIT](LICENSE)
 
 ![M-SHIELD dashboard showing active incidents, severity distribution and the triage queue with fictional data](docs/screenshots/overview.png)
+
+**1.0 release candidate** · For local evaluation with synthetic data. Stable 1.0 awaits an independent security review. Read the [threat model](docs/threat-model.md) and [upgrade notes](docs/operations.md#upgrading-from-03-to-10-rc).
 
 ## Try it locally
 
@@ -57,6 +59,10 @@ Starting empty? Create a device, application and finding in that order. Create a
 | Administrator | Manage inventory, assignments, accounts, imports and archives. Review audit activity. |
 
 ## Assessment and reporting
+
+- **Intelligence** shows cached CVSS, CISA KEV dates and FIRST EPSS scores for recorded CVE references. [Refreshing the cache](docs/intelligence.md) requires an explicit operator command.
+- **Incidents** supports handoff requests. An administrator approves the ownership and evidence access change.
+- **Reports** exports current deadlines to a calendar. Administrators can generate a date-filtered event log and a separate snapshot of control gaps.
 
 - **Findings → Import report** lets administrators preview CSV or JSON findings before saving. Try the [sample CSV](docs/example-assessment.csv).
 - **Incidents** shows each case’s SLA status. The bell lists overdue cases and deadlines due today. [Optional email and webhook digests](docs/workflows.md#optional-delivery) run separately.

@@ -7,6 +7,9 @@ target="mshield_drill_$(openssl rand -hex 10)"
 snapshot() {
   docker compose exec -T db sh -ec 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" exec mysql -uroot -N -B mshield' <<'SQL'
 SELECT COUNT(*) FROM migration;
+SELECT COUNT(*) FROM advisory_cache;
+SELECT COUNT(*) FROM vulnerability WHERE verified_at IS NOT NULL;
+SELECT COUNT(*) FROM incident WHERE handoff_to IS NOT NULL;
 SELECT COUNT(*) FROM device;
 SELECT COUNT(*) FROM application;
 SELECT COUNT(*) FROM permission;

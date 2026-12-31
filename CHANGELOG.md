@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.0.0-rc.1 — 2026-12-31
+
+This prerelease combines the following development milestones. Stable 1.0 awaits independent review.
+
+- **0.4** added operator-controlled NVD and FIRST refresh, CISA KEV dates via NVD, offline cache retention, fix verification, Dependabot and CodeQL.
+- **0.5** added reviewed incident handoffs and an all-day calendar export that excludes case titles.
+- **0.6** added time-bounded audit exports and current control counts for administrators.
+- **1.0 candidate** includes recovery and provider-outage checks, contributor tasks, a threat model and a rollback guide.
+
+Review [migrations 006 and 007](docs/operations.md#upgrading-from-03-to-10-rc) before upgrading.
+
 ## 0.3.0 — 2026-12-31
 
 - Added optional authenticator enrollment, eight single-use recovery codes and session revocation on MFA changes.

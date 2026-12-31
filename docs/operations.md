@@ -63,3 +63,21 @@ The startup example uses a socket or default TCP on 127.0.0.1 port 3306. Export 
 Keep the original database intact. Restore only the eight original inventory tables and data to a separate dedicated test instance. Review keys against [001_inventory.sql](../database/migrations/001_inventory.sql) and check views and triggers before proceeding. The adoption guard checks table names only. Existing named views and incident triggers may be replaced. Review old grants separately. Never reuse the original credentials.
 
 Run the native migration step with `ADOPT_LEGACY=yes DEMO=0 node --env-file=.env backend/migrate.ts`. Compare record counts and status history before switching. Existing analysts need separate login accounts. MySQL DDL commits implicitly. On partial failure, diagnose the failing migration and retry from a clean copy of the backup. Never edit applied migrations or their checksums.
+
+## Upgrading from 0.3 to 1.0 RC
+
+Use a separate recovery environment first. Keep the original .env, MFA_KEY, database volume and Compose project identity. Stop writes, run `./scripts/backup.sh`, and protect a copy of the old source with its deployment settings. Versions older than 0.3 also need the [MFA setup step](#upgrading-to-030).
+
+From a Git checkout with a clean worktree, run after the release tag is available
+
+```bash
+git fetch origin --tags
+git switch --detach v1.0.0-rc.1
+docker compose up -d --build
+docker compose ps -a
+docker compose exec -T app node backend/refresh.ts
+```
+
+The migration job should exit successfully. Migration 006 adds advisory caching and fix verification. Migration 007 adds handoff fields. Both preserve existing inventory. The final command counts eligible references offline. Verify sign-in, a known case and its attachments, current roles and the administrator review before accepting writes.
+
+To roll back, stop the candidate, keep its volume untouched, and restore the pre-upgrade dump in a new project using the matching old source and original MFA key. Do not run an old migrator against the new schema. Changes made after the backup need manual reconciliation. Verify the restored copy before switching back.

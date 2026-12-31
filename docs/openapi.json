@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "M-SHIELD",
-    "version": "0.6.0",
+    "version": "1.0.0-rc.1",
     "description": "Same-origin browser API. Writes require matching Origin, application/json and X-MShield: 1. Cookie name shown for default internal port."
   },
   "servers": [

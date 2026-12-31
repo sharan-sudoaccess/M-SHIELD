@@ -1,5 +1,7 @@
 # Security
 
+Read the [threat model](docs/threat-model.md) before evaluating the release candidate. Optional intelligence refresh sends recorded CVE IDs to NVD and FIRST. Leave it off for sensitive references.
+
 Use synthetic data during evaluation. Keep the service on loopback. All users share one workspace and can read notes. Administrators and the currently assigned analyst can access case evidence. Download requests are logged. Attachments are stored as supplied without malware scanning or application-level encryption. Treat downloads as untrusted. Archived records, audit details and backups can retain personal information indefinitely.
 
 Keep .env, database volumes and exports private. The runtime database account has restricted table grants. The migrator needs root on a dedicated instance. Administrators with database access can change history. No independent security audit has been performed.

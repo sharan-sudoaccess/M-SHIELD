@@ -37,6 +37,7 @@ jobs:
           export RECOVERY_FIXTURE="$work/account.json"
           node --env-file=.env tests/browser.ts
           node --env-file=.env --test tests/*.test.ts
+          docker compose exec -T app node --input-type=module - < tests/cache.mjs
           docker compose exec -T app node backend/notify.ts
           ./scripts/test-recovery.sh
       - if: failure()

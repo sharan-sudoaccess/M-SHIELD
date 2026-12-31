@@ -10,6 +10,8 @@ erDiagram
   APPLICATION ||--o{ VULNERABILITY : has
   VULNERABILITY ||--o{ INCIDENT : prompts
   ANALYST o|--o{ INCIDENT : handles
+  ANALYST o|--o{ INCIDENT : proposed_owner
+  ADVISORY_CACHE o|..o{ VULNERABILITY : matches_reference
   ANALYST o|--o| ACCOUNT : links
   ACCOUNT ||--o{ LOGIN_SESSION : uses
   INCIDENT ||--o{ INCIDENT_HISTORY : records
