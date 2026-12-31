@@ -6,4 +6,4 @@ Keep .env, database volumes and exports private. The runtime database account ha
 
 ## Reporting
 
-Use **Security → Report a vulnerability** on GitHub if available. Otherwise request a private contact route from the maintainer without disclosing details publicly. Include the affected revision, impact and a minimal reproduction using synthetic data. Never send real evidence or credentials.
+Use [GitHub private vulnerability reporting](https://github.com/sharan-sudoaccess/M-SHIELD/security/advisories/new). Please keep details out of public issues. Include the affected revision, impact and a minimal reproduction using synthetic data. Never send real evidence or credentials.

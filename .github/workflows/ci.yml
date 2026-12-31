@@ -16,13 +16,27 @@ jobs:
       - run: npm run build
       - run: npx prettier --check frontend backend tests
       - run: npx playwright install --with-deps chromium
-      - run: DEMO=1 ./scripts/init.sh
+      - run: ./scripts/init.sh
+      - name: Verify an empty installation
+        env:
+          COMPOSE_PROJECT_NAME: mshield_empty
+        run: |
+          docker compose up -d --build
+          curl -fsS --retry 10 --retry-all-errors --retry-delay 2 http://127.0.0.1:3000/api/health
+          docker compose exec -T db sh -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysql -uroot -Nse "SELECT COUNT(*) FROM device" mshield' | grep -x 0
+          docker compose down
+      - name: Enable demo for the separate integration database
+        run: echo "DEMO=1" >> "$GITHUB_ENV"
       - run: docker compose up -d --build
       - run: curl --fail --retry 10 --retry-all-errors --retry-delay 2 http://127.0.0.1:3000/api/health
       - run: node --env-file=.env tests/browser.ts
       - run: node --env-file=.env --test tests/*.test.ts
       - run: ./scripts/backup.sh
       - if: failure()
-        run: docker compose logs --tail 25 app
+        run: |
+          docker compose -p mshield_empty logs --tail 25 app
+          docker compose logs --tail 25 app
       - if: always()
-        run: docker compose down
+        run: |
+          docker compose -p mshield_empty down
+          docker compose down

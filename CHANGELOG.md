@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.0 — Unreleased
+## 0.1.0 — 2026-12-31
 
 - Replaced the reset-based demo with versioned MySQL migrations and optional sample records.
 - Added a React dashboard, searchable inventory, device import, exports and reports.

@@ -1,8 +1,8 @@
 # Roadmap
 
-## Before a stable release
+## Next steps
 
-- Exercise Compose installation and recovery on clean hosts with MySQL 8.4.
+- Automate recovery drills for MySQL backups on clean hosts.
 - Review evidence access, retention, authentication and audit integrity with maintainers.
 - Test keyboard navigation and screen readers. Measure large inventories and move pagination to the server.
 

@@ -2,7 +2,11 @@
 
 Track mobile devices, the applications installed on them, and the work needed to resolve security findings. M-SHIELD is a self-hosted web application for a single team. You enter findings manually and decide who investigates them.
 
-**v0.1.0 preview** · [Setup and recovery](docs/operations.md) · [Architecture](docs/architecture.md) · [Contributing](CONTRIBUTING.md) · [MIT](LICENSE)
+[![CI](https://github.com/sharan-sudoaccess/M-SHIELD/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/sharan-sudoaccess/M-SHIELD/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/sharan-sudoaccess/M-SHIELD?color=16866b)](https://github.com/sharan-sudoaccess/M-SHIELD/releases/latest)
+[![MIT license](https://img.shields.io/badge/license-MIT-536579)](LICENSE)
+
+[Setup and recovery](docs/operations.md) · [Architecture](docs/architecture.md) · [Contributing](CONTRIBUTING.md) · [MIT](LICENSE)
 
 ![M-SHIELD dashboard showing active incidents, severity distribution and the triage queue with fictional data](docs/screenshots/overview.png)
 
@@ -25,6 +29,13 @@ For an empty workspace, run `./scripts/init.sh` without `DEMO=1` on a fresh inst
 Stop with `docker compose down`. Start again with `docker compose up -d`. Keep the database volume and your credentials.
 
 ## First investigation
+
+<details>
+<summary>Watch a 14-second demo of incident triage</summary>
+
+![An administrator searches for ClearVale, moves a case to Investigating, saves the change and opens Reports](docs/screenshots/demo.gif)
+
+</details>
 
 1. In **Devices**, open a device and follow an installed application to its findings.
 2. In **Incidents**, open a case. Choose an analyst, set a due date and save.
