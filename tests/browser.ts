@@ -76,6 +76,20 @@ try {
       .waitFor();
   }
   await page.setViewportSize({ width: 390, height: 844 });
+  await page.getByLabel("Navigation", { exact: true }).click();
+  await page.locator("nav").getByText("Incidents").click();
+  assert.ok(
+    await page
+      .locator("td[data-field=incident_id] button")
+      .first()
+      .evaluate((e) => e.clientHeight < 32),
+  );
+  assert.ok(
+    await page
+      .locator("td[data-field=title]")
+      .first()
+      .evaluate((e) => e.clientWidth >= 180),
+  );
   assert.ok(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= innerWidth,

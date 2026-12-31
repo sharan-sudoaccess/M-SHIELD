@@ -611,6 +611,7 @@ function App() {
                                       : v || String(v ?? "—");
                             return (
                               <td
+                                data-field={key}
                                 key={key}
                                 className={
                                   key === "due_date" && late(r) ? "over" : ""

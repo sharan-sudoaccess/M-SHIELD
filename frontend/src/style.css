@@ -841,3 +841,36 @@ fieldset {
     gap: 3px;
   }
 }
+
+/* Keep identifiers intact and let the table scroll inside its panel. */
+.scroll td {
+  min-width: 105px;
+}
+.scroll td[data-field="incident_id"] button {
+  white-space: nowrap;
+}
+.scroll
+  td:is(
+    [data-field="title"],
+    [data-field="app_name"],
+    [data-field="name"],
+    [data-field="email"],
+    [data-field="action"]
+  ) {
+  min-width: 192px;
+}
+.scroll
+  td:is(
+    [data-field="due_date"],
+    [data-field="discovered_date"],
+    [data-field="analyst"],
+    [data-field="sla"]
+  ) {
+  min-width: 132px;
+}
+@media (max-width: 600px) {
+  td,
+  th {
+    padding: 12px;
+  }
+}
