@@ -19,3 +19,7 @@ npm run format
 Set CHROME to a local Chromium executable to reuse an installed browser. Rebuild and restart the app after source changes. Set SCREENSHOT=1 for the browser test only on a pristine synthetic demo to regenerate the README image.
 
 Keep schema changes in new numbered migrations. Include upgrade and recovery notes. Update the [API reference](docs/openapi.json) with `node scripts/openapi.ts` after changing request schemas. Include role and failure cases in tests and explain any new runtime privileges. Contributions are licensed under the [MIT license](LICENSE).
+
+## Recovery test
+
+The CI job uses a fresh demo and a temporary account fixture. The browser test enrolls a disposable viewer. The recovery script backs up the demo and restores it under a random Compose project name on port 13957. It checks row counts, evidence digests, session cleanup, refusal to overwrite a populated target and an authenticator login. It removes the temporary project's volumes on exit. Use only synthetic data. Keep the temporary fixture private and delete it after testing.

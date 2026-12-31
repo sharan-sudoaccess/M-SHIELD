@@ -1,3 +1,6 @@
+import { writeFileSync } from "node:fs";
+import { TOTP, Secret } from "otpauth";
+import { randomBytes } from "node:crypto";
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
 const browser = await chromium.launch({ executablePath: process.env.CHROME });
@@ -75,6 +78,16 @@ try {
       .getByText(title, { exact: true })
       .waitFor();
   }
+  const username = "mfa" + randomBytes(6).toString("hex");
+  const password = randomBytes(20).toString("hex");
+  const response = await page.request.post(
+    new URL("/api/accounts", page.url()).href,
+    {
+      headers: { origin: new URL(page.url()).origin, "X-MShield": "1" },
+      data: { username, password, role: "viewer", analyst_id: null },
+    },
+  );
+  assert.equal(response.status(), 200);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.getByLabel("Navigation", { exact: true }).click();
   await page.locator("nav").getByText("Incidents").click();
@@ -98,6 +111,41 @@ try {
   await page.getByLabel("Navigation", { exact: true }).click();
   await page.getByLabel("Sign out").click();
   await page.locator("input[type=password]").waitFor();
+  async function signIn() {
+    await page.locator("input[name=username]").fill(username);
+    await page.locator("input[name=password]").fill(password);
+    await page.getByRole("button", { name: "Sign in" }).click();
+  }
+  await signIn();
+  await page.getByLabel("Account security").click();
+  await page.getByLabel("Current password").fill(password);
+  await page.getByText("Set up authenticator").click();
+  const qr = page.getByAltText("Authenticator setup QR code");
+  await qr.waitFor();
+  assert.ok(await qr.evaluate((e) => (e as HTMLImageElement).naturalWidth > 0));
+  const otp = new TOTP({
+    secret: Secret.fromBase32(await page.locator("code.codes").innerText()),
+  });
+  await page.getByLabel("Six-digit code").fill(otp.generate());
+  await page.getByText("Enable two-factor authentication").click();
+  await page.getByText("Save your recovery codes").waitFor();
+  const codes = await page.locator(".codes code").allInnerTexts();
+  assert.equal(codes.length, 8);
+  await page.getByLabel("I saved my recovery codes").check();
+  await page.getByText("Done", { exact: true }).click();
+  await page.getByLabel("Navigation", { exact: true }).click();
+  await page.getByLabel("Sign out").click();
+  await signIn();
+  await page.getByLabel("Authenticator or recovery code").fill(codes[0]);
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await page.getByLabel("Account security").click();
+  await page.getByText(/7 recovery codes left/).waitFor();
+  if (process.env.RECOVERY_FIXTURE)
+    writeFileSync(
+      process.env.RECOVERY_FIXTURE,
+      JSON.stringify({ username, password, secret: otp.secret.base32 }),
+      { mode: 0o600, flag: "wx" },
+    );
   assert.deepEqual(errors, []);
 } finally {
   await browser.close();

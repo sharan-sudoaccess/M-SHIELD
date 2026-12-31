@@ -386,7 +386,7 @@ export function Editor({ target: { k, r }, d, close, done, edit }: Props) {
                     </article>
                   ))}
                 </section>
-                {d.user.role !== "viewer" && (
+                {!readonly && (
                   <section>
                     <h3>Evidence</h3>
                     {!readonly && (

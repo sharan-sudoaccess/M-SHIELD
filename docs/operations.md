@@ -2,28 +2,45 @@
 
 ## Configuration
 
-Use a dedicated MySQL instance. Run commands from the repository root. The [quickstart](../README.md) uses Docker Compose. The database has no host port. The migrator uses a local MySQL socket and exits after provisioning. The web container receives only the runtime database password.
+Use a dedicated MySQL instance. Run commands from the repository root. The [quickstart](../README.md) uses Docker Compose. The database has no host port. The migrator uses a local MySQL socket and exits after provisioning. The web container receives the runtime database password and MFA key. It does not receive the root or bootstrap password.
 
 - Set PORT in .env before startup to change the host port. Open the matching localhost address.
 - The admin password bootstraps the first account only. Replacing .env does not rotate existing credentials.
 - For startup errors, check `docker compose logs migrate app` privately. Verify the database volume belongs to this installation. Never publish resolved Compose configuration or credentials.
 - Stop writes and take a backup before upgrading. Use `docker compose up -d --build` after reviewing the changelog. Check `curl -f http://localhost:3000/api/health` and sign in.
 
+## Upgrading to 0.3.0
+
+1. Stop writes and run `./scripts/backup.sh` before changing versions. Keep the backup and the original configuration private.
+2. Update the source in the same Compose project. Retain the existing database volume and .env. Do not rerun the new-install initializer.
+3. Run `./scripts/init-mfa.sh` from the project root on Linux with Bash, flock and OpenSSL. It appends MFA_KEY only if absent. New installs already have one. Back up this 64-character hex value separately from the SQL dump.
+4. Run `docker compose up -d --build`. Migration 005 adds nullable account fields. Existing users keep password sign-in until they enroll. A missing or invalid key prevents setup and authenticator verification.
+5. Sign in and open **Account security** using the lock icon. Check enrollment with a test account first. Confirm the assigned analyst can still download evidence. Other analysts lose access to that case's evidence in this version.
+
+## Authenticator recovery
+
+Setup expires after ten minutes. Use a time-synchronized authenticator. A code already used for setup or login cannot be reused. Wait for a fresh one. Enter a single-use recovery code instead of a six-digit code if the device is unavailable.
+
+Keep at least two unused recovery codes when replacing a lost device. One is needed to sign in and a different one to disable the old authenticator. Under **Account security**, enter the password and a fresh code to disable MFA. This signs out all sessions. Sign in and enroll the replacement immediately. There is no administrator bypass. Resetting a password does not remove MFA.
+
+If an installation key is lost, restore the original key from a protected copy. A newly generated key cannot decrypt an existing enrollment. Recovery codes still work independently. Losing the key, authenticator access and recovery codes can permanently lock an account out.
+
 ## Backup and recovery
 
-Run `./scripts/backup.sh` while the database is running. Avoid concurrent migrations. The SQL file contains account hashes, sessions, evidence and audit history. Store encrypted copies separately and periodically verify a restore.
+Run `./scripts/backup.sh` while the database is running. Avoid concurrent migrations. The SQL file contains password and recovery code hashes, encrypted authenticator secrets, sessions, evidence and audit history. Store encrypted copies separately and periodically verify a restore.
 
-For a recovery drill, use a **new project directory and distinct Compose project name**, an empty volume and a trusted backup from the matching revision. Choose a free port in the new .env.
+For a recovery drill, use a **new project directory and distinct Compose project name**, an empty volume and a trusted backup from the matching revision. After generating the recovery .env, choose a free port and replace the new MFA_KEY with the original backed-up key before starting the app. Keep credentials out of command history.
 
 ```bash
 export COMPOSE_PROJECT_NAME=mshield_recovery
 ./scripts/init.sh
+# Edit the recovery .env privately to restore MFA_KEY and set a free PORT.
 docker compose up -d --wait db
 ./scripts/restore.sh /absolute/path/to/backup.sql
 docker compose up -d --build
 ```
 
-The restore script refuses a nonempty target and clears restored sessions. Use the account password from the backed-up system. Compare inventory counts, audit events and an attachment before switching over. Keep the original installation until recovery is verified.
+The restore script refuses a nonempty target and clears restored sessions. Restoring a snapshot also restores password and MFA state from that date. A code consumed after the backup could become usable again. Review changed accounts and re-enroll affected users before returning the system to service. Use the account password from the backed-up system. Compare inventory counts, audit events and an attachment before switching over. Keep the original installation until recovery is verified.
 
 ## Native development
 
@@ -33,6 +50,7 @@ Use Node.js 24.12+ and MySQL 8 with a dedicated empty database named mshield. Ge
 npm ci
 npm run build
 node --env-file=.env backend/migrate.ts
+MFA_KEY="$(sed -n 's/^MFA_KEY=//p' .env)" \
 DB_PASSWORD="$(sed -n 's/^DB_PASSWORD=//p' .env)" \
 DB_SOCKET="$(sed -n 's/^DB_SOCKET=//p' .env)" \
 PORT="$(sed -n 's/^PORT=//p' .env)" npm start

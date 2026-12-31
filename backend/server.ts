@@ -1,3 +1,4 @@
+import { configured, factor, login, manage } from "./mfa.ts";
 import { importReport } from "./assessment.ts";
 import { report } from "./report.ts";
 import express, {
@@ -17,7 +18,6 @@ import {
   audit,
   canWork,
   changeUser,
-  credentials,
   devices,
   existing,
   Fault,
@@ -87,7 +87,7 @@ app.use("/api", (_req, res, next) => {
   next();
 });
 app.use(
-  "/api/login",
+  ["/api/login", "/api/mfa", "/api/password"],
   rateLimit({
     limit: 15,
     windowMs: 60000,
@@ -125,16 +125,20 @@ app.get("/api/health", async (_req, res) => {
 });
 const dummy = await hash(randomBytes(32).toString("hex"));
 app.post("/api/login", async (req, res) => {
-  const { username, password } = credentials.parse(req.body);
+  const { username, password, code } = login.parse(req.body);
   const sid = randomBytes(32).toString("hex");
-  await transaction(async (c) => {
+  const challenge = await transaction(async (c) => {
     const [user] = await rows(
       c,
-      "SELECT * FROM account WHERE username=? AND enabled=1 FOR SHARE",
+      "SELECT * FROM account WHERE username=? AND enabled=1 FOR UPDATE",
       [username],
     );
     if (!(await verify(password, user?.password_hash ?? dummy)) || !user)
       throw new Fault(401, "Invalid username or password");
+    if (user.mfa_secret) {
+      if (!code) return true;
+      await factor(c, user, code);
+    }
     await write(
       c,
       "DELETE FROM login_session WHERE expires<=NOW() OR token=?",
@@ -147,6 +151,10 @@ app.post("/api/login", async (req, res) => {
     );
     await audit(c, user as User, "accounts", user.id, "Signed in", {});
   });
+  if (challenge) {
+    res.json({ mfaRequired: true });
+    return;
+  }
   res
     .cookie(cookie, sid, { ...cookieOpts, maxAge: lifetime * 1000 })
     .json({ ok: true });
@@ -164,7 +172,7 @@ async function route(c: DB, u: User, req: Request, res: Response) {
   }
   if (path === "/workspace" && method === "GET") {
     const data: Record<string, unknown> = {
-      user: u,
+      user: { ...u, mfaConfigured: configured },
       demo: !!(await rows(c, "SELECT demo FROM settings WHERE id=1"))[0].demo,
     };
     for (const [key, [table, pk]] of Object.entries(tables)) {
@@ -241,6 +249,15 @@ async function route(c: DB, u: User, req: Request, res: Response) {
     }
     return { ok: true };
   }
+  if (path === "/mfa" && method === "POST") {
+    try {
+      return await manage(c, u, token(req), b);
+    } catch (e) {
+      if (e instanceof Fault && e.status === 401)
+        throw new Fault(422, e.message);
+      throw e;
+    }
+  }
   if (path === "/password" && method === "POST") {
     const input = z
       .strictObject({
@@ -298,7 +315,7 @@ async function route(c: DB, u: User, req: Request, res: Response) {
   const detail = path.match(/^\/incidents\/(\d+)$/);
   if (detail && method === "GET") {
     const n = num(detail[1]);
-    await existing(c, "incidents", n);
+    const incident = await existing(c, "incidents", n);
     return {
       history: await rows(
         c,
@@ -311,7 +328,12 @@ async function route(c: DB, u: User, req: Request, res: Response) {
         [n],
       ),
       files:
-        u.role === "viewer"
+        u.role !== "admin" &&
+        !(
+          u.role === "analyst" &&
+          u.analyst_id &&
+          u.analyst_id === incident.assigned_analyst_id
+        )
           ? []
           : await rows(
               c,
@@ -326,10 +348,18 @@ async function route(c: DB, u: User, req: Request, res: Response) {
       throw new Fault(403, "Evidence requires analyst access");
     const [file] = await rows(
       c,
-      "SELECT e.content FROM evidence e JOIN incident i ON i.incident_id=e.incident_id WHERE e.id=? AND i.archived_at IS NULL",
-      [num(attachment[1])],
+      "SELECT e.content FROM evidence e JOIN incident i ON i.incident_id=e.incident_id WHERE e.id=? AND i.archived_at IS NULL AND (?=1 OR i.assigned_analyst_id=?)",
+      [num(attachment[1]), u.role === "admin" ? 1 : 0, u.analyst_id],
     );
     if (!file) throw new Fault(404, "Evidence unavailable");
+    await audit(
+      c,
+      u,
+      "evidence",
+      num(attachment[1]),
+      "Downloaded evidence",
+      {},
+    );
     res
       .set(
         "Content-Disposition",
@@ -392,7 +422,7 @@ app.use("/api", async (req, res) => {
   const result = await transaction(async (c) => {
     const [u] = await rows(
       c,
-      "SELECT a.id,a.username,a.role,a.analyst_id FROM login_session s JOIN account a ON a.id=s.user_id WHERE s.token=? AND s.expires>NOW() AND a.enabled=1 FOR SHARE",
+      "SELECT a.id,a.username,a.role,a.analyst_id,(a.mfa_secret IS NOT NULL) AS mfa,JSON_LENGTH(a.recovery_hashes) AS remaining FROM login_session s JOIN account a ON a.id=s.user_id WHERE s.token=? AND s.expires>NOW() AND a.enabled=1 FOR SHARE",
       [token(req)],
     );
     if (!u) throw new Fault(401, "Please sign in");

@@ -1,7 +1,8 @@
+import { action, login } from "../backend/mfa.ts";
 import { assessment } from "../backend/assessment.ts";
 import { writeFileSync } from "node:fs";
 import { z } from "zod";
-import { fields, credentials, newUser, changeUser } from "../backend/models.ts";
+import { fields, newUser, changeUser } from "../backend/models.ts";
 const paths: Record<string, Record<string, unknown>> = {};
 function op(path: string, method: string, summary: string, body?: z.ZodType) {
   const route = (paths[path] ??= {});
@@ -66,7 +67,13 @@ function op(path: string, method: string, summary: string, body?: z.ZodType) {
   };
 }
 op("/health", "get", "Database readiness");
-op("/login", "post", "Start session", credentials);
+op("/login", "post", "Start a session or request a second factor", login);
+op(
+  "/mfa",
+  "post",
+  "Enroll, verify or disable the current account authenticator",
+  action,
+);
 op("/logout", "post", "End session", z.object({}));
 op(
   "/password",
@@ -135,7 +142,7 @@ writeFileSync(
       openapi: "3.1.0",
       info: {
         title: "M-SHIELD",
-        version: "0.2.0",
+        version: "0.3.0",
         description:
           "Same-origin browser API. Writes require matching Origin, application/json and X-MShield: 1. Cookie name shown for default internal port.",
       },

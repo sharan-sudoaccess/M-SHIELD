@@ -874,3 +874,14 @@ fieldset {
     padding: 12px;
   }
 }
+.codes {
+  display: grid;
+  gap: 6px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  padding: 12px;
+  border-radius: 8px;
+  font-size: clamp(11px, 3.3vw, 15px);
+  overflow-wrap: anywhere;
+  user-select: all;
+}

@@ -30,10 +30,15 @@ jobs:
         run: echo "DEMO=1" >> "$GITHUB_ENV"
       - run: docker compose up -d --build
       - run: curl --fail --retry 10 --retry-all-errors --retry-delay 2 http://127.0.0.1:3000/api/health
-      - run: node --env-file=.env tests/browser.ts
-      - run: node --env-file=.env --test tests/*.test.ts
-      - run: docker compose exec -T app node backend/notify.ts
-      - run: ./scripts/backup.sh
+      - name: Test the app and recover a disposable workspace
+        run: |
+          work=$(mktemp -d)
+          trap 'rm -rf "$work"' EXIT
+          export RECOVERY_FIXTURE="$work/account.json"
+          node --env-file=.env tests/browser.ts
+          node --env-file=.env --test tests/*.test.ts
+          docker compose exec -T app node backend/notify.ts
+          ./scripts/test-recovery.sh
       - if: failure()
         run: |
           docker compose -p mshield_empty logs --tail 25 app

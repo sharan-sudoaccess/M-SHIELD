@@ -1,3 +1,4 @@
+import { Security } from "./Security.tsx";
 import { Assessment, Alerts, Targets } from "./Workflows.tsx";
 import { states, sla } from "../../backend/sla.ts";
 import { useState, useEffect, type FormEvent } from "react";
@@ -24,7 +25,6 @@ import {
   Search,
   RefreshCw,
   ArrowRight,
-  LockKeyhole,
   PanelLeftClose,
   PanelLeftOpen,
   ChevronDown,
@@ -93,12 +93,20 @@ function Logo() {
 function Login({ load }: { load: () => Promise<void> }) {
   const [err, error] = useState(""),
     [busy, pending] = useState(false);
+  const [challenge, ask] = useState(false);
   async function login(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     pending(true);
     error("");
     try {
-      await api("login", Object.fromEntries(new FormData(e.currentTarget)));
+      const result = await api(
+        "login",
+        Object.fromEntries(new FormData(e.currentTarget)),
+      );
+      if (result.mfaRequired) {
+        ask(true);
+        return;
+      }
       await load();
     } catch (e) {
       error((e as Error).message);
@@ -126,6 +134,18 @@ function Login({ load }: { load: () => Promise<void> }) {
               required
             />
           </label>
+          {challenge && (
+            <label>
+              Authenticator or recovery code
+              <input
+                autoFocus
+                name="code"
+                required
+                autoComplete="one-time-code"
+                maxLength={32}
+              />
+            </label>
+          )}
           {err && (
             <div role="alert" className="error">
               {err}
@@ -481,13 +501,12 @@ function App() {
           >
             {theme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
           </button>
-          <button
-            title="Change password"
-            className="icon"
-            onClick={() => edit("password")}
-          >
-            <LockKeyhole size={17} />
-          </button>
+          <Security
+            user={d.user}
+            password={() => edit("password")}
+            reload={load}
+            expired={expired}
+          />
         </header>
         <div className="body">
           <div className="heading">

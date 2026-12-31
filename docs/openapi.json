@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "M-SHIELD",
-    "version": "0.2.0",
+    "version": "0.3.0",
     "description": "Same-origin browser API. Writes require matching Origin, application/json and X-MShield: 1. Cookie name shown for default internal port."
   },
   "servers": [
@@ -41,7 +41,7 @@
     },
     "/login": {
       "post": {
-        "summary": "Start session",
+        "summary": "Start a session or request a second factor",
         "security": [],
         "parameters": [
           {
@@ -72,6 +72,10 @@
                     "type": "string",
                     "minLength": 1,
                     "maxLength": 128
+                  },
+                  "code": {
+                    "type": "string",
+                    "maxLength": 40
                   }
                 },
                 "required": [
@@ -79,6 +83,108 @@
                   "password"
                 ],
                 "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "JSON error with an error message"
+          }
+        }
+      }
+    },
+    "/mfa": {
+      "post": {
+        "summary": "Enroll, verify or disable the current account authenticator",
+        "parameters": [
+          {
+            "name": "X-MShield",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "const": "1"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "action": {
+                        "type": "string",
+                        "const": "start"
+                      },
+                      "password": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 128
+                      }
+                    },
+                    "required": [
+                      "action",
+                      "password"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "action": {
+                        "type": "string",
+                        "const": "enable"
+                      },
+                      "ticket": {
+                        "type": "string",
+                        "maxLength": 512
+                      },
+                      "code": {
+                        "type": "string",
+                        "maxLength": 40
+                      }
+                    },
+                    "required": [
+                      "action",
+                      "ticket",
+                      "code"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "action": {
+                        "type": "string",
+                        "const": "disable"
+                      },
+                      "password": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 128
+                      },
+                      "code": {
+                        "type": "string",
+                        "maxLength": 40
+                      }
+                    },
+                    "required": [
+                      "action",
+                      "password",
+                      "code"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
               }
             }
           }

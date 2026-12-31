@@ -1,3 +1,4 @@
+import { TOTP, Secret } from "otpauth";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { randomBytes } from "node:crypto";
@@ -178,7 +179,67 @@ test("disposable demo workspace", async (t) => {
     const file = "evidence/" + detail.files[0].id;
     assert.equal(await admin(file), "test");
     await viewer(file, undefined, 403);
+    assert.equal(await analyst(file), "test");
+    const other = client();
+    const { id: oid } = await admin("analysts", {
+      name: "Other",
+      email: "other" + suffix + "@example.org",
+      role: "Responder",
+    });
+    await admin("accounts", {
+      username: "other" + suffix,
+      password,
+      role: "analyst",
+      analyst_id: oid,
+    });
+    await other("login", { username: "other" + suffix, password });
+    assert.deepEqual((await other(path)).files, []);
+    await other(file, undefined, 404);
     await viewer("logout", {});
     await viewer("workspace", undefined, 401);
   });
+
+  await t.test(
+    "MFA sessions, one-time codes, recovery and removal",
+    async () => {
+      const login = { username: "viewer" + suffix, password };
+      const first = client(),
+        second = client();
+      await first("login", login);
+      await second("login", login);
+      const enrollment = await first("mfa", { action: "start", password });
+      const otp = new TOTP({ secret: Secret.fromBase32(enrollment.secret) });
+      const confirm = {
+        action: "enable",
+        ticket: enrollment.ticket,
+        code: otp.generate(),
+      };
+      await second("mfa", confirm, 403);
+      await first("mfa", { ...confirm, code: "bad" }, 422);
+      const { codes } = await first("mfa", confirm);
+      assert.equal(new Set(codes).size, 8);
+      await second("workspace", undefined, 401);
+      assert.equal((await second("login", login)).mfaRequired, true);
+      await second("workspace", undefined, 401);
+      await second("login", { ...login, code: confirm.code }, 401);
+      await second("login", { ...login, code: codes[0] });
+      assert.equal((await second("workspace")).user.remaining, 7);
+      const third = client();
+      await third("login", { ...login, code: codes[0] }, 401);
+      await third("login", {
+        ...login,
+        code: otp.generate({ timestamp: Date.now() + 30000 }),
+      });
+      const visible = JSON.stringify(await admin("workspace"));
+      assert.ok(
+        !visible.includes(enrollment.secret) &&
+          !visible.includes(codes[0]) &&
+          !visible.includes("recovery_hashes"),
+      );
+      await first("mfa", { action: "disable", password, code: codes[1] });
+      await third("workspace", undefined, 401);
+      await first("login", login);
+      assert.equal((await first("workspace")).user.mfa, 0);
+    },
+  );
 });

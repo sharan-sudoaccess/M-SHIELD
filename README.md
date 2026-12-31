@@ -22,11 +22,17 @@ docker compose up -d --build
 docker compose ps -a
 ```
 
-The migration container should exit with code 0. Open [localhost:3000](http://localhost:3000) and sign in as **admin**. Read the generated password privately with `grep '^ADMIN_PASSWORD=' .env`. Change it using the lock icon. The initial password in the file stops working once changed.
+The migration container should exit with code 0. Open [localhost:3000](http://localhost:3000) and sign in as **admin**. Read the generated password privately with `grep '^ADMIN_PASSWORD=' .env`. Select the lock icon and choose **Change password**. The initial password in the file stops working once changed.
 
 For an empty workspace, run `./scripts/init.sh` without `DEMO=1` on a fresh installation. Each installation needs its own database and private `.env`. Changing the demo flag later leaves existing records intact.
 
 Stop with `docker compose down`. Start again with `docker compose up -d`. Keep the database volume and your credentials.
+
+## Account security
+
+Open the lock icon and select **Set up authenticator**. Confirm your password, scan the QR code with an authenticator app, enter the six-digit code and save all eight recovery codes. Enrollment is optional and signs out your other sessions.
+
+**Upgrading from v0.2.0?** Back up the database first. Keep your existing `.env` and follow the [MFA upgrade and recovery guide](docs/operations.md#upgrading-to-030). Your original MFA key is needed to restore authenticator access.
 
 ## First investigation
 
@@ -47,7 +53,7 @@ Starting empty? Create a device, application and finding in that order. Create a
 | Role | Access |
 | --- | --- |
 | Viewer | Read inventory, reports, cases and notes. Export visible records. |
-| Analyst | Also read team evidence, open cases assigned to themselves and update their own cases. |
+| Analyst | Open cases assigned to themselves, update their own cases and access evidence only on those cases. |
 | Administrator | Manage inventory, assignments, accounts, imports and archives. Review audit activity. |
 
 ## Assessment and reporting

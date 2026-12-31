@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0 — 2026-12-31
+
+- Added optional authenticator enrollment, eight single-use recovery codes and session revocation on MFA changes.
+- Restricted evidence access to administrators and the assigned analyst. Logged download requests and extended request limits to password and MFA changes.
+- Added an isolated backup recovery drill that verifies a restored authenticator login.
+- Added migration 005 and a [key initialization step](docs/operations.md#upgrading-to-030) for existing deployments.
+
 ## 0.2.0 — 2026-12-31
 
 - Added administrator review and duplicate checks for CSV and JSON assessment imports.

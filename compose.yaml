@@ -35,6 +35,7 @@ services:
     environment:
       DB_SOCKET: /var/run/mysqld/mysqld.sock
       DB_PASSWORD: ${DB_PASSWORD:?Run scripts/init.sh}
+      MFA_KEY: ${MFA_KEY:-}
       BIND_HOST: 0.0.0.0
       APP_ORIGIN: "http://localhost:${PORT:-3000},http://127.0.0.1:${PORT:-3000}"
     volumes:

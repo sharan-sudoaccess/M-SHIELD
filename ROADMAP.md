@@ -2,7 +2,7 @@
 
 ## Next steps
 
-- Automate recovery drills for MySQL backups on clean hosts.
+- Test recovery across supported MySQL upgrades and document key rotation.
 - Review evidence access, retention, authentication and audit integrity with maintainers.
 - Test keyboard navigation and screen readers. Measure large inventories and move pagination to the server.
 
